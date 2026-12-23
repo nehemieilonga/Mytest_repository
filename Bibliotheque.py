@@ -1,52 +1,84 @@
 class Livres:
-    def __init__(self, titre, est_disponible=True):
-        self._titre= titre
-        self._est_disponible=est_disponible
+    def __init__(self, titre: str, est_disponible: bool = True) -> None:
+        self._titre = titre
+        self._est_disponible = est_disponible
 
     @property
-    def titre(self):
+    def titre(self) -> str:
         return self._titre
 
-    def est_disponible(self):
+    @property
+    def est_disponible(self) -> bool:
         return self._est_disponible
-    
+
+    def emprunter(self) -> bool:
+        if self._est_disponible:
+            self._est_disponible = False
+            return True
+        return False
+
+    def deposer(self) -> None:
+        if not self._est_disponible:
+            self._est_disponible = True
+
+    def __str__(self) -> str:
+        etat = "DISPO" if self._est_disponible else "EMPRUNTÉ"
+        return f"[{etat}] {self._titre}"
+
+
 class Bibliotheque:
-    def __init__(self, nom, livre: list[Livres]):
+    def __init__(self, nom: str, livres: list[Livres] | None = None) -> None:
         self._nom = nom
-        self._livre : list[Livres]=[]
-        if livre :
-            for livres in livre:
-                self._ajouter(livres)
+        self._livre: list[Livres] = []
+        if livres:
+            for livre in livres:
+                self.ajouter(livre)
 
-    def ajouter(self,livre : list[Livres]):
-        if not self._isinstance:
-            print ("Il y'a qu'un seul exemplaire de livre")
-        else:
-            self._livre.append(livre)
+    def ajouter(self, livre: Livres) -> None:
+        if not isinstance(livre, Livres):
+            print("Objet invalide : ce n'est pas un livre.")
+            return
+        self._livre.append(livre)
 
-    def emprunter(self):
-        if self._estdisponible:
-            self._estdisponible=False
-        else:
-            print ("Livre impossible a emprunté car non disponible")
-    def deposer(self):
-        if not self._estdisponible:
-            self._estdisponible=True
-        else: 
-           print("Livre deja remis") 
+    def emprunter(self, titre: str) -> bool:
+        for livre in self._livre:
+            if livre.titre == titre:
+                if livre.emprunter():
+                    return True
+                print("Livre impossible à emprunter car non disponible")
+                return False
+        print("Livre introuvable dans la bibliothèque")
+        return False
 
-    def __str__(self):
-        return f"le livre {self._titre} dans la bibliotheque {self._nom} est emprunté? {self._estdisponible}"
-            
+    def deposer(self, titre: str) -> None:
+        for livre in self._livre:
+            if livre.titre == titre:
+                if livre.est_disponible:
+                    print("Livre déjà remis")
+                else:
+                    livre.deposer()
+                return
+        print("Livre introuvable dans la bibliothèque")
 
-if __name__=='__main__':
-    livre1=Livres("The Chess Master",True)
-    livre2=Livres("Avengers: Doomsday",False)
-    livre3=Livres("The five next moves",True)
-    livre1.deposer()
-    livre1.emprunter()
-    livre2.deposer()
-    livre2.emprunter()
-    livre3.deposer()
-    livre3.emprunter()
-    
+    def __str__(self) -> str:
+        dispos = sum(1 for livre in self._livre if livre.est_disponible)
+        return f"Bibliothèque '{self._nom}' : {dispos}/{len(self._livre)} disponible(s)"
+
+
+if __name__ == "__main__":
+    livre1 = Livres("The Chess Master", True) #exemple de livres
+    livre2 = Livres("Avengers: Doomsday", False)
+    livre3 = Livres("The five next moves", True)
+    livre4 = Livres("Ego is the enemy", True)
+    biblio = Bibliotheque("Principale", [livre1, livre2, livre3, livre4])
+    print(biblio)
+
+    biblio.deposer("Avengers: Doomsday")
+    biblio.emprunter("The Chess Master")
+    biblio.emprunter("The Chess Master")  # déjà emprunté
+    biblio.deposer("The Chess Master")
+    biblio.deposer("Ego is the enemy")
+
+    print(biblio)
+    for livre in (livre1, livre2, livre3, livre4):
+        print(" ", livre)
