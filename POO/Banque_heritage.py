@@ -56,3 +56,4 @@ if __name__ == "__main__":
     print(compte_b1)
     print(compte_e1) 
     print(compte_e3)
+    
