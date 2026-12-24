@@ -38,7 +38,7 @@ class CompteEpargne(CompteBancaire):
         self._solde += self._solde * self._taux_interet
 
     def __str__(self) -> str:
-        return f"{super().__str__()} en epargne avec (taux : {self._taux_interet * 100:.2f}%)"
+        return f"{super().__str__()} en epargne (taux : {self._taux_interet * 100:.2f}%)"
 
 
 if __name__ == "__main__":
