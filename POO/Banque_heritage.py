@@ -55,5 +55,5 @@ if __name__ == "__main__":
     compte_e3.deposer(200)
     print(compte_b1)
     print(compte_e1) 
+    print(compte_b3)
     print(compte_e3)
-    
